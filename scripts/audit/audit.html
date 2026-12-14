@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>XHS overflow audit</title>
+</head>
+<body>
+<pre id="result">waiting</pre>
+<iframe id="frame" style="position:absolute;left:-3000px;top:0;width:1080px;height:1440px;border:0"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const dir = q.get('dir');
+const src = q.get('src');
+const frame = document.getElementById('frame');
+frame.src = src;
+frame.addEventListener('load', async () => {
+  const result = {dir, pages: 0, issues: [], error: null};
+  try {
+    const doc = frame.contentDocument;
+    if (!doc || !doc.querySelector('.slide')) throw new Error('No .slide found');
+    await doc.fonts.ready;
+    await Promise.all([...doc.images].map(img => img.complete ? null : new Promise(resolve => {
+      img.addEventListener('load', resolve, {once: true});
+      img.addEventListener('error', resolve, {once: true});
+    })));
+    const pages = [...doc.querySelectorAll('.slide')];
+    result.pages = pages.length;
+    result.scanned = 0;
+    pages.forEach((page, pageIndex) => {
+      const pr = page.getBoundingClientRect();
+      if (page.scrollWidth > page.clientWidth + 2 || page.scrollHeight > page.clientHeight + 2) {
+        result.issues.push({page: pageIndex + 1, type: 'page-scroll', value: [page.scrollWidth, page.clientWidth, page.scrollHeight, page.clientHeight]});
+      }
+      const elements = [...page.querySelectorAll('h1,h2,h3,h4,p,li,td,th,time,figcaption,span,strong,div,article,section')];
+      const textBoxes = [];
+      elements.forEach(el => {
+        if (el.closest('[aria-hidden="true"]')) return;
+        if (el.classList.contains('slide')) return;
+        const ownText = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('').trim();
+        if (!ownText) return;
+        const style = frame.contentWindow.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        textBoxes.push({el, r, text: ownText.slice(0, 40)});
+        const outside = r.left < pr.left - 2 || r.right > pr.right + 2 || r.top < pr.top - 2 || r.bottom > pr.bottom + 2;
+        if (outside) result.issues.push({page: pageIndex + 1, type: 'text-outside', text: ownText.slice(0, 40), rect: [Math.round(r.left - pr.left), Math.round(r.top - pr.top), Math.round(r.right - pr.left), Math.round(r.bottom - pr.top)]});
+        if ((el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) && ['hidden', 'clip'].includes(style.overflow)) {
+          result.issues.push({page: pageIndex + 1, type: 'text-clipped', text: ownText.slice(0, 40), delta: [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]});
+        }
+      });
+      result.scanned += textBoxes.length;
+      for (let i = 0; i < textBoxes.length; i++) {
+        for (let j = i + 1; j < textBoxes.length; j++) {
+          const a = textBoxes[i], b = textBoxes[j];
+          if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+          const width = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+          const height = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+          if (width > 4 && height > 4 && width * height > Math.min(a.r.width * a.r.height, b.r.width * b.r.height) * 0.2) {
+            result.issues.push({page: pageIndex + 1, type: 'text-overlap', a: a.text, b: b.text});
+          }
+        }
+      }
+      [...page.querySelectorAll('img')].forEach(img => {
+        if (!img.complete || !img.naturalWidth) result.issues.push({page: pageIndex + 1, type: 'image-missing', src: img.getAttribute('src')});
+      });
+    });
+  } catch (error) {
+    result.error = String(error);
+  }
+  document.getElementById('result').textContent = JSON.stringify(result, null, 2);
+  document.title = 'audit-complete';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+"""版式校验：逐篇在无头浏览器里加载 index.html，查溢出、压线、重叠、缺图。
+
+用法：python scripts/audit.py
+"""
+from pathlib import Path
+import json
+import os
+import re
+import subprocess
+import urllib.parse
+ROOT = Path(os.environ.get("XHS_ROOT", Path(__file__).resolve().parents[2])).resolve()
+EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+AUDIT = Path(__file__).resolve().parent / "audit" / "audit.html"
+
+
+def folders():
+    return sorted([p.name for p in ROOT.iterdir() if p.is_dir() and re.match(r"^\d\d_", p.name)])
+
+
+def run(folder):
+    page = (ROOT / folder / "index.html").as_uri()
+    url = AUDIT.as_uri() + "?dir=" + urllib.parse.quote(folder) + "&src=" + urllib.parse.quote(page, safe="")
+    result = subprocess.run(
+        [str(EDGE), "--headless=new", "--disable-gpu", "--allow-file-access-from-files",
+         "--virtual-time-budget=8000", "--dump-dom", url],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    match = re.search(r'<pre id="result">(.*?)</pre>', result.stdout, re.S)
+    if not match:
+        return {"dir": folder, "error": "no result block", "raw": result.stdout[-400:]}
+    payload = match.group(1).replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    try:
+        return json.loads(payload)
+    except Exception as exc:
+        return {"dir": folder, "error": f"parse {exc}", "payload": payload[:400]}
+
+
+def main():
+    total = 0
+    for folder in folders():
+        data = run(folder)
+        issues = data.get("issues") or []
+        total += len(issues)
+        print(f"{folder}  pages={data.get('pages')}  issues={len(issues)}" + (f"  ERR={data.get('error')}" if data.get("error") else ""))
+        for issue in issues[:40]:
+            print("   ", json.dumps(issue, ensure_ascii=False))
+    print("TOTAL ISSUES", total)
+
+
+if __name__ == "__main__":
+    main()

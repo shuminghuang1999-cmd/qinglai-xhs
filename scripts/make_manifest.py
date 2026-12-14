@@ -1,0 +1,61 @@
+"""生成发布清单.json，并把每篇图片复制到短路径暂存目录（文件名 01.png..）。
+
+暂存目录由环境变量 XHS_STAGE 指定，缺省为系统盘下的 xhs 目录。
+发布脚本读 发布清单.json 与暂存目录，改文案后重跑本脚本即可。
+"""
+import json
+import os
+import pathlib
+import shutil
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from render_core import POSTS  # noqa: E402
+
+DEFAULT_STAGE = os.path.join(os.environ.get("SystemDrive", "C:") + os.sep, "xhs")
+
+
+def main():
+    root = pathlib.Path(os.environ.get("XHS_ROOT", pathlib.Path(__file__).resolve().parent.parent)).resolve()
+    base = pathlib.Path(os.environ.get("XHS_STAGE", DEFAULT_STAGE))
+    out = []
+    for post in POSTS:
+        no = post["no"]
+        body = "\n\n".join(post["caption"])
+        tags = " ".join(post["tags"])
+        title = post["title"]
+        if len(title) > 20:
+            raise SystemExit(f"{no:02d} 标题超 20 字：{title}（{len(title)}）")
+        images = sorted((root / post["folder"] / "images").glob("*.png"))
+        out.append({
+            "no": no,
+            "folder": post["folder"],
+            "images_dir": str(base / f"{no:02d}"),
+            "image_count": len(images),
+            "title": title,
+            "title_used": title,
+            "title_len": len(title),
+            "body": body,
+            "body_len": len(body),
+            "tags": tags,
+            "tags_list": list(post["tags"]),
+            "full": body + "\n\n" + tags,
+            "full_len": len(body) + len(tags) + 2,
+        })
+        dst = base / f"{no:02d}"
+        dst.mkdir(parents=True, exist_ok=True)
+        for i, src in enumerate(images, 1):
+            shutil.copy2(src, dst / f"{i:02d}.png")
+        keep = {f"{i:02d}.png" for i in range(1, len(images) + 1)}
+        extra = [f for f in sorted(dst.glob("*.png")) if f.name not in keep]
+        for old in extra:
+            old.unlink()
+
+    (root / "发布清单.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    for o in out:
+        flag = "OK" if o["full_len"] <= 1000 else "OVER"
+        print(f"{o['no']:02d} 图{o['image_count']:2d} 标题{o['title_len']:2d}字 正文{o['body_len']:4d} 含标签{o['full_len']:4d} {flag}  {o['title']}")
+
+
+if __name__ == "__main__":
+    main()
