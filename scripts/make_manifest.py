@@ -11,12 +11,28 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from render_core import POSTS  # noqa: E402
+import compliance  # noqa: E402
+import logic_check  # noqa: E402
 
 DEFAULT_STAGE = os.path.join(os.environ.get("SystemDrive", "C:") + os.sep, "xhs")
 
 
 def main():
     root = pathlib.Path(os.environ.get("XHS_ROOT", pathlib.Path(__file__).resolve().parent.parent)).resolve()
+    gate = compliance.check_posts(POSTS)
+    if gate["errors"]:
+        print(f"合规自测未通过：block {len(gate['errors'])} 处（先跑 python scripts/compliance.py --fix）")
+        for e in gate["errors"][:20]:
+            print("  [BLOCK]", e["path"], e["hit"], "|", e["text"])
+        raise SystemExit(1)
+    print(f"合规自测通过：block 0，warn {len(gate['soft'])}")
+    logic_errs = logic_check.check_posts(POSTS)
+    if logic_errs:
+        print(f"产品逻辑自测未通过：{len(logic_errs)} 处（先看 references/产品矩阵_系列与单品.md）")
+        for e in logic_errs[:20]:
+            print("  [LOGIC]", e["path"], "|", e["rule"], "|", e["text"])
+        raise SystemExit(1)
+    print("产品逻辑自测通过：0 处问题")
     base = pathlib.Path(os.environ.get("XHS_STAGE", DEFAULT_STAGE))
     out = []
     for post in POSTS:

@@ -5,10 +5,11 @@
 from pathlib import Path
 import json
 import os
+import sys
 import re
 import subprocess
 import urllib.parse
-ROOT = Path(os.environ.get("XHS_ROOT", Path(__file__).resolve().parents[2])).resolve()
+ROOT = Path(os.environ.get("XHS_ROOT", Path(__file__).resolve().parents[1])).resolve()
 EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 AUDIT = Path(__file__).resolve().parent / "audit" / "audit.html"
 
@@ -35,8 +36,35 @@ def run(folder):
         return {"dir": folder, "error": f"parse {exc}", "payload": payload[:400]}
 
 
+def compliance_check():
+    sys_path = str(Path(__file__).resolve().parent)
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    import compliance
+    posts = json.loads((ROOT / "posts.json").read_text(encoding="utf-8"))
+    res = compliance.check_posts(posts)
+    print(f"合规自测  block={len(res['errors'])}  warn={len(res['soft'])}")
+    for e in res["errors"][:30]:
+        print("   [BLOCK]", e["path"], e["hit"], "|", e["text"])
+    for w in res["soft"][:20]:
+        print("   [warn] ", w["path"], w["hit"], "|", w["text"])
+    return len(res["errors"])
+
+
+def logic_check():
+    sys_path = str(Path(__file__).resolve().parent)
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    import logic_check as lc
+    errs = lc.check_posts()
+    print(f"产品逻辑自测  issues={len(errs)}")
+    for e in errs[:30]:
+        print("   [LOGIC]", e["path"], "|", e["rule"], "|", e["text"])
+    return len(errs)
+
+
 def main():
-    total = 0
+    total = compliance_check() + logic_check()
     for folder in folders():
         data = run(folder)
         issues = data.get("issues") or []

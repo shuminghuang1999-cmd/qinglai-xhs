@@ -11,7 +11,7 @@ import pymupdf
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from render_core import POSTS  # noqa: E402
+from render_core import POSTS, BRAND  # noqa: E402
 
 import os
 ROOT = Path(os.environ.get("XHS_ROOT", Path(__file__).resolve().parent.parent)).resolve()

@@ -1,10 +1,22 @@
 {
  "brand": "青来学院 · 余村研学",
  "name": "余村研学·小红书图文",
+ "style": "party",
+ "styles": {
+  "party": "党建版（原 skill 风格）",
+  "clipboard": "剪贴板（手账感，非手册风）",
+  "handbook": "手册风（12.15 产品手册版式）"
+ },
  "series_label": {
   "A": "A 余村蝶变",
   "B": "B 青年入乡",
-  "C": "C 党建团建与职工疗休养",
+  "C": "C 团建活动",
   "MIX": "A·B·C 全线"
- }
+ },
+ "notes": [
+  "事实口径以 references/产品手册_2026-12-15.md 为准（近 40 家企业 / 1500 名青年 / 四日五日疗休养按团询价）。",
+  "产品结构以 products.json 与 references/产品矩阵_系列与单品.md 为准：三大系列（A 余村蝶变 / B 青年入乡 / C 团建活动），每个系列只有课程、路线两类单品；组合路线计入路线产品；C 系列全部是路线、不设课程；A 3 课 3 线、B 4 课 5 线、C 0 课 5 线，合计 7 门课 13 条路线。",
+  "发布用词以 references/合规口径.md 为准：对外不写党性、党课、党日、党员、党政、党建、党校、干部、书记、改革先锋等词；C 系列手册原名党建团建，对外统一叫「团建活动」，「红色团建」只用于一日红色线。跑 scripts/compliance.py 与 scripts/logic_check.py 自测。",
+  "风格由 posts.json 每篇的 style 字段决定（party / clipboard），缺省读 posts.meta.json 的 style；两套共用同一份文案与素材。"
+ ]
 }
