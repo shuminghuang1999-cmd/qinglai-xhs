@@ -9,8 +9,12 @@ import sys
 import re
 import subprocess
 import urllib.parse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from browser import find_browser, browser_hint  # noqa: E402
+
 ROOT = Path(os.environ.get("XHS_ROOT", Path(__file__).resolve().parents[1])).resolve()
-EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+EDGE = find_browser()
 AUDIT = Path(__file__).resolve().parent / "audit" / "audit.html"
 
 
@@ -64,6 +68,8 @@ def logic_check():
 
 
 def main():
+    if not EDGE:
+        raise SystemExit(browser_hint())
     total = compliance_check() + logic_check()
     for folder in folders():
         data = run(folder)

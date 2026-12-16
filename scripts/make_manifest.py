@@ -14,7 +14,15 @@ from render_core import POSTS  # noqa: E402
 import compliance  # noqa: E402
 import logic_check  # noqa: E402
 
-DEFAULT_STAGE = os.path.join(os.environ.get("SystemDrive", "C:") + os.sep, "xhs")
+def _default_stage():
+    """暂存目录：Windows 用系统盘根目录下的 xhs，macOS / Linux 用 ~/xhs。"""
+    drive = os.environ.get("SystemDrive")
+    if drive:
+        return os.path.join(drive + os.sep, "xhs")
+    return os.path.join(os.path.expanduser("~"), "xhs")
+
+
+DEFAULT_STAGE = _default_stage()
 
 
 def main():

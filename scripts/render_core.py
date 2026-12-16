@@ -999,8 +999,8 @@ body.skin-handbook .cover .foot-brand,body.skin-handbook .cover .foot-num{color:
 /* ---------- cards：白卡＋橙色斜切标签＋药丸标签 ---------- */
 body.skin-handbook .cards{gap:16px}
 body.skin-handbook .info-card{border:1px solid #d8dedb;background:#fff;border-radius:0;box-shadow:0 10px 24px rgba(18,40,30,.07)}
-body.skin-handbook .card-tag{background:var(--tagc);color:#fff;border-right:0;margin-left:0;padding:12px 20px 12px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
-body.skin-handbook .card-tag>span{display:block;font-size:27px;line-height:1.15;font-weight:900;letter-spacing:.02em}
+body.skin-handbook .card-tag{background:var(--tagc);color:#fff;border-right:0;transform:skewX(-9deg);transform-origin:left top;margin-left:0}
+body.skin-handbook .card-tag>span{display:block;transform:skewX(9deg);font-size:27px;line-height:1.15;font-weight:900;letter-spacing:.02em}
 body.skin-handbook .card-main h3{color:#161b19;font-size:34px}
 body.skin-handbook .card-main p{color:#4c5651;font-size:26px}
 body.skin-handbook .card-meta{display:inline-block;align-self:flex-start;background:var(--hb);color:#fff;border-radius:6px;padding:5px 13px;margin-top:12px;font-size:22px;font-weight:800}

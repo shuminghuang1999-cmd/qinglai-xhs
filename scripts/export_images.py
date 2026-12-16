@@ -12,11 +12,21 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_core import POSTS, BRAND  # noqa: E402
+from browser import find_browser, find_font, browser_hint  # noqa: E402
 
 import os
 ROOT = Path(os.environ.get("XHS_ROOT", Path(__file__).resolve().parent.parent)).resolve()
-EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
-FONT_PATH = r"C:\Windows\Fonts\msyh.ttc"
+EDGE = find_browser()
+FONT_PATH = find_font()
+
+
+def load_font(size):
+    if FONT_PATH:
+        try:
+            return ImageFont.truetype(FONT_PATH, size)
+        except Exception:
+            pass
+    return ImageFont.load_default()
 
 
 def safe_name(text, fallback):
@@ -27,6 +37,8 @@ def safe_name(text, fallback):
 
 
 def export_pdf(post):
+    if not EDGE:
+        raise SystemExit(browser_hint())
     folder = ROOT / post["folder"]
     pdf = folder / f"图文_{post['no']:02d}.pdf"
     url = "file:///" + (folder / "index.html").as_posix()
@@ -73,10 +85,7 @@ def contact_sheet(post, images):
     rows = (len(images) + cols - 1) // cols
     canvas = Image.new("RGB", (cols * col_w + margin * 2, rows * col_h + 64), "#dedcd4")
     draw = ImageDraw.Draw(canvas)
-    try:
-        font = ImageFont.truetype(FONT_PATH, 17)
-    except Exception:
-        font = ImageFont.load_default()
+    font = load_font(17)
     draw.text((margin, 20), f"{post['no']:02d}  {post['title']} ｜ {len(images)} 张", fill="#173d32", font=font)
     for i, path in enumerate(images):
         im = Image.open(path).convert("RGB")
@@ -100,11 +109,8 @@ def cover_board(posts):
     cell_w, cell_h = 270, 425
     canvas = Image.new("RGB", (cols * cell_w + 32, rows * cell_h + 78), "#e3e0d7")
     draw = ImageDraw.Draw(canvas)
-    try:
-        font = ImageFont.truetype(FONT_PATH, 18)
-        small = ImageFont.truetype(FONT_PATH, 15)
-    except Exception:
-        font = small = ImageFont.load_default()
+    font = load_font(18)
+    small = load_font(15)
     draw.text((18, 18), f"{BRAND} · 图文 {len(covers)} 篇", fill="#173d32", font=font)
     for i, (post, im) in enumerate(covers):
         x = 16 + (i % cols) * cell_w + (cell_w - im.width) // 2

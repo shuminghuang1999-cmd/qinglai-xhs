@@ -2,3 +2,15 @@ __pycache__/
 *.pyc
 _*.png
 _*.jpg
+
+# 生成产物（跑 render_core / export_images / make_manifest 后自动生成，不入库）
+[0-9][0-9]_*/
+发布清单.json
+发布文案.md
+封面总览.jpg
+
+# 本地备份
+.posts_backup_*.json
+posts_backup_*.json
+*.bak
+*.bak_*

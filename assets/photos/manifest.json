@@ -1,0 +1,100 @@
+[
+  {
+    "file": "01_yucun_valley_sunrise.jpg",
+    "name": "余村山谷茶园晨光航拍",
+    "use": "俯瞰余村山谷与茶园，适合封面/收尾页",
+    "source": "handbook_p1",
+    "dims": "1964x1104"
+  },
+  {
+    "file": "02_liangshan_stele_flower.jpg",
+    "name": "两山石碑·花海蓝天",
+    "use": "两山石碑原址竖图，适合封面/点位卡",
+    "source": "handbook_p2",
+    "dims": "1392x1895"
+  },
+  {
+    "file": "03_yucun_village_aerial.jpg",
+    "name": "余村全貌航拍",
+    "use": "彩色屋顶村庄与远山，适合概览/封面",
+    "source": "handbook_p4",
+    "dims": "1633x1095"
+  },
+  {
+    "file": "04_yucun_mine_1977.jpg",
+    "name": "余村矿山旧影",
+    "use": "1977 年石灰厂旧照，对照页专用",
+    "source": "handbook_p4",
+    "dims": "1589x1026"
+  },
+  {
+    "file": "05_qinglaiji_youth_wall.jpg",
+    "name": "青来集·青年共创海报墙",
+    "use": "青来集青年共创装置特写，适合青年入乡主题",
+    "source": "handbook_p6",
+    "dims": "615x345"
+  },
+  {
+    "file": "06_yucun_map_handdrawn.jpg",
+    "name": "余村手绘导览地图",
+    "use": "整幅手绘点位图，适合路线/点位页底图",
+    "source": "handbook_p2",
+    "dims": "2732x1535"
+  },
+  {
+    "file": "07_yucun_valley_aerial.jpg",
+    "name": "余村山谷航拍",
+    "use": "与封面同场景的宽幅航拍",
+    "source": "handbook_p2",
+    "dims": "1758x988"
+  },
+  {
+    "file": "08_kuangshan_park.jpg",
+    "name": "矿山遗址公园俯拍",
+    "use": "矿坑修复后的水塘、栈道与瀑布，瀑布咖啡主题",
+    "source": "handbook_p10",
+    "dims": "419x315"
+  },
+  {
+    "file": "09_dn_digital_nomad.jpg",
+    "name": "DN余村数字游民公社",
+    "use": "数字游民社区入口与筑体，青年入乡主题",
+    "source": "handbook_p6",
+    "dims": "366x243"
+  },
+  {
+    "file": "10_youth_x_country.jpg",
+    "name": "青年×乡村装置",
+    "use": "余村青年共创橙黄色装置，青年主题封面备选",
+    "source": "handbook_p6",
+    "dims": "325x217"
+  },
+  {
+    "file": "11_qinglaiji_aerial.jpg",
+    "name": "青来集园区航拍",
+    "use": "青来集建筑群与草坪",
+    "source": "handbook_p6",
+    "dims": "239x178"
+  },
+  {
+    "file": "12_stele_group_photo.jpg",
+    "name": "两山石碑前团队合影",
+    "use": "团队合影，只做内页，不做封面",
+    "source": "handbook_p16",
+    "dims": "390x260"
+  },
+  {
+    "file": "13_report_hall.jpg",
+    "name": "报告厅授课现场",
+    "use": "青来集报告厅课堂现场",
+    "source": "handbook_p10",
+    "dims": "351x187"
+  },
+  {
+    "file": "14_valley_sunrise_small.jpg",
+    "name": "余村晨光小图",
+    "use": "余村山谷晨光小尺寸版本",
+    "source": "handbook_p10",
+    "dims": "629x353"
+  }
+]

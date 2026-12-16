@@ -2,19 +2,34 @@
 
 青来学院小红书图文工作流。从选题与产品资料出发，产出 1080×1440 封面＋内页套图、标题、正文、话题标签，含**发布合规自测**（规避党性/党课/党日/党员/党政/党建等限流词）与**产品逻辑自测**（三大系列 × 课程/路线两类单品；A 3 课 3 线、B 4 课 5 线、C 0 课 5 线；组合路线计入路线；C 系列全部是路线），支持**三套视觉皮肤**（党建版·原风格 / 剪贴板·手账感 / 手册风·12.15 产品手册版式），并按平台规则发布或修改已发布笔记。
 
-## 安装
+## 快速开始（别人拿到就能出图）
 
-把整个目录放进 skills 目录即可：
+仓库已自带全部素材与产品口径，**不需要自备图片，也不需要产品册原件**——克隆下来即可出图。
+
+```bash
+git clone https://github.com/shuminghuang1999-cmd/qinglai-xhs.git
+cd qinglai-xhs
+pip install -r requirements.txt        # pymupdf + pillow
+python scripts/doctor.py               # 环境自检：依赖 / 浏览器 / 素材 / 口径文件
+python scripts/render_core.py          # posts.json → 每篇 index.html
+python scripts/export_images.py        # → 整篇 PDF + 1080×1440 PNG
+python scripts/audit.py                # 合规 + 产品逻辑 + 版式校验
+```
+
+`doctor.py` 全绿即表示可以直接出图；有任何一项不通过，它会直接告诉你缺什么、怎么补。
+
+放进 WorkBuddy skills 目录：
 
 ```bash
 cp -r qinglai-xhs ~/.workbuddy/skills/
 ```
 
-依赖：`pymupdf`、`pillow`，以及一个 Chromium 内核浏览器（默认 Edge）。
+### 运行环境
 
-```bash
-pip install pymupdf pillow
-```
+- **Python 3.9+**，依赖 `pymupdf`、`pillow`（`requirements.txt`）。
+- **一个 Chromium 内核浏览器**：Edge / Chrome / Chromium / Brave 都行。Windows 默认找 Edge，macOS / Linux 自动探测常见安装位置与 `PATH`；找不到时用环境变量指定：`export XHS_BROWSER=/path/to/chrome`。
+- **字体**：正文用系统自带中文字体（PingFang / 微软雅黑 / Noto Sans CJK 都会自动匹配）；总览图字体可用 `XHS_FONT` 指定，缺省自动探测。
+- **发布脚本**（`scripts/publish/`）是 Windows 专用的系统级操作脚本；macOS / Linux 可以出图与校验，发布需手动上传。
 
 ## 已封装的素材与口径
 
@@ -67,7 +82,7 @@ python scripts/audit.py              # 合规自测 + 产品逻辑自测 + 版�
 
 ![三风格对比 01 下](docs/三风格对比_01_下.jpg)
 
-> **要「产品手册的样子」用 `handbook`。** 剪贴板只借了手册的系列色，版式骨架仍是原 skill 的卡片＋描边＋硬投影体系，看起来是青来学院自己的风格。手册风是逐页对照 12.15 产品手册重做的：白底细波点、系列色块标题对（实心＋描边）、竖线＋中文大字＋英文斜体副标、橙色旗形标签、药丸标签、不规则多边形照片配系列色描边、浅灰不规则色块、圆形头像配丝带、黄色便利贴、细线表格、半调网点底纹。元素对照表见 `references/版式规范.md`。
+> **要「产品手册的样子」用 `handbook`。** 剪贴板只借了手册的系列色，版式骨架仍是原 skill 的卡片＋描边＋硬投影体系，看起来是青来学院自己的风格。手册风是逐页对照 12.15 产品手册重做的：白底细波点、系列色块标题对（实心＋描边）、竖线＋中文大字＋英文斜体副标、橙色斜切标签、药丸标签、不规则多边形照片配系列色描边、浅灰不规则色块、圆形头像配丝带、黄色便利贴、细线表格、半调网点底纹。元素对照表见 `references/版式规范.md`。
 
 ## 环境变量
 
@@ -77,9 +92,9 @@ python scripts/audit.py              # 合规自测 + 产品逻辑自测 + 版�
 | `XHS_ASSETS` | 图片素材目录 | `$XHS_ROOT/assets/docx` |
 | `XHS_BG` | 背景图目录 | `$XHS_ROOT/assets/bg` |
 | `XHS_POSTS` | 数据文件 | `$XHS_ROOT/posts.json` |
-| `XHS_BROWSER` | 导出用的浏览器 | Edge |
-| `XHS_FONT` | 总览图字体 | 微软雅黑 |
-| `XHS_STAGE` | 发布暂存目录 | 系统盘 `xhs` |
+| `XHS_BROWSER` | 导出用的浏览器 | 自动探测 Edge / Chrome / Chromium / Brave |
+| `XHS_FONT` | 总览图字体 | 自动探测系统中文字体 |
+| `XHS_STAGE` | 发布暂存目录 | Windows 系统盘 `xhs`，其他系统 `~/xhs` |
 
 ## 目录
 
@@ -88,7 +103,8 @@ SKILL.md                    工作流总述
 posts.json                  示例数据：8 篇 72 张（已按 12.15 手册更新事实并通过合规自测）
 posts.meta.json             品牌、系列名、默认风格与说明
 products.json               产品矩阵：A/B/C 系列的课程与路线单品、数量
-assets/                     本地高清照片 + 手册高清实拍 + 压暗背景
+assets/                     本地高清照片 + 手册高清实拍 + 压暗背景（全部随仓库，克隆即用）
+references/12.15产品手册.pdf   产品手册原件（16 页，含完整产品与价格）
 references/
   产品手册_2026-12-15.md     最新口径（唯一事实源）
   产品矩阵_系列与单品.md     三大系列×课程/路线单品、命名与数量口径
@@ -99,6 +115,8 @@ docs/                       三套皮肤对比图（README 直接引用）
   发布与改稿.md              发布动作、话题点选、改已发布笔记
   数据字段.md                posts.json 全部字段
 scripts/
+  doctor.py                 环境自检（拿到 skill 先跑这条）
+  browser.py                跨平台找 Chromium 内核浏览器与中文字体
   render_core.py            渲染内核（含三套 CSS 皮肤）
   export_images.py          HTML → PDF → PNG，含总览图与封面看板
   make_manifest.py          发布清单与暂存目录

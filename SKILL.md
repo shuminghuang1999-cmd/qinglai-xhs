@@ -35,6 +35,8 @@ qinglai-xhs/
     数据字段.md                # posts.json 全部字段
     12.15产品手册.pdf          # 手册原件（16 页）
   scripts/
+    doctor.py         # 环境自检：依赖 / 浏览器 / 素材 / 口径文件，拿到 skill 先跑
+    browser.py        # 跨平台找 Chromium 内核浏览器与中文字体
     render_core.py    # 渲染内核：posts.json → 每篇 index.html（style=party/clipboard/handbook）
     export_images.py  # index.html → 整篇 PDF → 1080×1440 PNG
     make_manifest.py  # 生成 发布清单.json（合规模块未过会拒绝），并复制图到暂存目录
@@ -47,6 +49,8 @@ qinglai-xhs/
 
 顺序不能颠倒：`render_core.py` → `export_images.py` → `make_manifest.py`；改完文案先跑 `compliance.py` 与 `logic_check.py`。
 
+首次使用先跑 `python scripts/doctor.py`：检查依赖、浏览器、posts.json 引用的图片与底图是否齐全、口径文件是否在位，全绿才出图。素材与产品口径都随 skill 封装（`assets/`、`references/产品手册_2026-12-15.md`、`references/12.15产品手册.pdf`），使用者不需要自备图片或产品册。
+
 ## 环境变量
 
 | 变量 | 作用 | 缺省 |
@@ -55,8 +59,9 @@ qinglai-xhs/
 | `XHS_ASSETS` | 图片素材目录 | `$XHS_ROOT/assets/docx` |
 | `XHS_BG` | 背景图目录 | `$XHS_ROOT/assets/bg` |
 | `XHS_POSTS` | 数据文件 | `$XHS_ROOT/posts.json` |
-| `XHS_BROWSER` | 导出用的浏览器 | Edge |
-| `XHS_STAGE` | 发布暂存目录（图复制成 `01.png`…） | `C:\xhs` |
+| `XHS_BROWSER` | 导出用的浏览器 | 自动探测 Edge / Chrome / Chromium / Brave |
+| `XHS_FONT` | 总览图字体 | 自动探测系统中文字体 |
+| `XHS_STAGE` | 发布暂存目录（图复制成 `01.png`…） | Windows `C:\xhs`，其他系统 `~/xhs` |
 
 ## 六步走
 
