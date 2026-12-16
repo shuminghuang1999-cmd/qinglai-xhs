@@ -11,6 +11,12 @@ git clone https://github.com/shuminghuang1999-cmd/qinglai-xhs.git
 cd qinglai-xhs
 pip install -r requirements.txt        # pymupdf + pillow
 python scripts/doctor.py               # 环境自检：依赖 / 浏览器 / 素材 / 口径文件
+python 一键出图.py 党建版               # 一键：渲染 → 出图 → 校验（也可选 剪贴板 / 手册风 / 全部）
+```
+
+分步跑：
+
+```bash
 python scripts/render_core.py          # posts.json → 每篇 index.html
 python scripts/export_images.py        # → 整篇 PDF + 1080×1440 PNG
 python scripts/audit.py                # 合规 + 产品逻辑 + 版式校验
@@ -62,6 +68,8 @@ python scripts/audit.py              # 合规自测 + 产品逻辑自测 + 版�
 
 在 `posts.json` 每篇写 `"style": "party"`（党建版，默认）/ `"clipboard"`（剪贴板）/ `"handbook"`（手册风），或改 `posts.meta.json` 的 `style` 设全局默认。三套共用同一份文案与素材，只换皮肤。要产品手册的视觉语言用 `handbook`。
 
+仓库已备好三套可直接跑的数据：`测试_党建版/posts.json`、`测试_剪贴板/posts.json`、`测试_手册风/posts.json`（内容相同，风格与输出目录名不同）。用 `python 一键出图.py <风格>` 跑，或手动 `XHS_POSTS=测试_手册风/posts.json python scripts/render_core.py`。
+
 | style | 名称 | 气质 |
 |---|---|---|
 | `party` | 党建版（原风格） | 满版实拍大图压暗＋白字＋青来粉，冷静、克制、强转化 |
@@ -100,7 +108,7 @@ python scripts/audit.py              # 合规自测 + 产品逻辑自测 + 版�
 
 ```
 SKILL.md                    工作流总述
-posts.json                  示例数据：8 篇 72 张（已按 12.15 手册更新事实并通过合规自测）
+posts.json                  示例数据：10 篇 90 张（已按 12.15 手册更新事实并通过合规与产品逻辑自测）
 posts.meta.json             品牌、系列名、默认风格与说明
 products.json               产品矩阵：A/B/C 系列的课程与路线单品、数量
 assets/                     本地高清照片 + 手册高清实拍 + 压暗背景（全部随仓库，克隆即用）

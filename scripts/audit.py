@@ -18,7 +18,16 @@ EDGE = find_browser()
 AUDIT = Path(__file__).resolve().parent / "audit" / "audit.html"
 
 
+def posts():
+    """与 render_core 一致：优先读 XHS_POSTS 指向的数据文件。"""
+    path = Path(os.environ.get("XHS_POSTS", ROOT / "posts.json"))
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def folders():
+    data = posts()
+    if data:
+        return [p["folder"] for p in data]
     return sorted([p.name for p in ROOT.iterdir() if p.is_dir() and re.match(r"^\d\d_", p.name)])
 
 
@@ -45,8 +54,7 @@ def compliance_check():
     if sys_path not in sys.path:
         sys.path.insert(0, sys_path)
     import compliance
-    posts = json.loads((ROOT / "posts.json").read_text(encoding="utf-8"))
-    res = compliance.check_posts(posts)
+    res = compliance.check_posts(posts())
     print(f"合规自测  block={len(res['errors'])}  warn={len(res['soft'])}")
     for e in res["errors"][:30]:
         print("   [BLOCK]", e["path"], e["hit"], "|", e["text"])
@@ -60,7 +68,7 @@ def logic_check():
     if sys_path not in sys.path:
         sys.path.insert(0, sys_path)
     import logic_check as lc
-    errs = lc.check_posts()
+    errs = lc.check_posts(posts())
     print(f"产品逻辑自测  issues={len(errs)}")
     for e in errs[:30]:
         print("   [LOGIC]", e["path"], "|", e["rule"], "|", e["text"])
