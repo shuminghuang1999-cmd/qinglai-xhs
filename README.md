@@ -1,17 +1,13 @@
 # qinglai-xhs
 
-青来学院小红书图文工作流。从选题与产品资料出发，产出 1080×1440 封面＋内页套图、标题、正文、话题标签，并按平台规则发布或修改已发布笔记。
+青来学院小红书图文工作流。从选题与产品资料出发，产出 1080×1440 封面＋内页套图、标题、正文、话题标签，含**发布合规自测**（规避党性/党课/党日/党员/党政/党建等限流词）与**产品逻辑自测**（三大系列 × 课程/路线两类单品；A 3 课 3 线、B 4 课 5 线、C 0 课 5 线；组合路线计入路线；C 系列全部是路线），支持**三套视觉皮肤**（党建版·原风格 / 剪贴板·手账感 / 手册风·12.15 产品手册版式），并按平台规则发布或修改已发布笔记。
 
 ## 安装
 
 把整个目录放进 skills 目录即可：
 
 ```bash
-# 用户级
 cp -r qinglai-xhs ~/.workbuddy/skills/
-
-# 或项目级
-cp -r qinglai-xhs <项目>/.workbuddy/skills/
 ```
 
 依赖：`pymupdf`、`pillow`，以及一个 Chromium 内核浏览器（默认 Edge）。
@@ -20,20 +16,58 @@ cp -r qinglai-xhs <项目>/.workbuddy/skills/
 pip install pymupdf pillow
 ```
 
-## 用法
+## 已封装的素材与口径
 
-在项目根目录准备 `posts.json`（数据）、`posts.meta.json`（品牌与系列名，可省）、`assets/docx/`（图片素材）、`assets/bg/`（背景图，可省）。
+- `assets/docx/`：本地高清实拍 28 张（原手册素材，posts.json 直接引用文件名）
+- `assets/photos/`：12.15 手册高清实拍 14 张（`manifest.json` 标注内容、用途、分辨率与来源页）
+- `assets/bg/`：480×640 压暗模糊背景（党建版内页底图，按素材同名取用）
+- `references/产品手册_2026-12-15.md`：最新产品口径（近 40 家企业 / 1500 名青年 / 四日五日疗休养按团询价等）
+- `references/产品矩阵_系列与单品.md` + `products.json`：三大系列 × 课程/路线单品、数量口径、命名规则、常见逻辑错误
+- `references/12.15产品手册.pdf`：手册原件（16 页）
+- `references/合规口径.md`：风险词表、替换规则、warn 级极限词
+- `references/版式规范.md`：三套皮肤（党建版 / 剪贴板 / 手册风）与 12 种渲染器
+
+## 用法
 
 ```bash
 export XHS_ROOT=$(pwd)
 
-python scripts/render_core.py      # posts.json → 每篇 index.html
-python scripts/export_images.py    # → 整篇 PDF + 1080×1440 PNG
-python scripts/make_manifest.py    # → 发布清单.json + 暂存目录
-python scripts/audit.py            # 版式校验
+python scripts/compliance.py --fix   # 风险词校正（只改说法不改数字）
+python scripts/compliance.py         # block 必须为 0
+python scripts/logic_check.py        # 产品逻辑必须 0 处问题
+python scripts/render_core.py        # posts.json → 每篇 index.html
+python scripts/export_images.py      # → 整篇 PDF + 1080×1440 PNG
+python scripts/make_manifest.py      # → 发布清单.json + 暂存目录（合规或逻辑未过会拒绝）
+python scripts/audit.py              # 合规自测 + 产品逻辑自测 + 版式校验
 ```
 
 `export_images.py` 可带篇号只导出部分：`python scripts/export_images.py 01 03`。
+
+### 三套视觉皮肤（同一份文案与素材，只换皮肤）
+
+在 `posts.json` 每篇写 `"style": "party"`（党建版，默认）/ `"clipboard"`（剪贴板）/ `"handbook"`（手册风），或改 `posts.meta.json` 的 `style` 设全局默认。三套共用同一份文案与素材，只换皮肤。要产品手册的视觉语言用 `handbook`。
+
+| style | 名称 | 气质 |
+|---|---|---|
+| `party` | 党建版（原风格） | 满版实拍大图压暗＋白字＋青来粉，冷静、克制、强转化 |
+| `clipboard` | 剪贴板（手账感，非手册风） | 系列色纸面（A 绿/B 蓝/C 橙/合集粉）＋贴纸标题条＋白卡黑描边＋照片白框胶带 |
+| `handbook` | 手册风（12.15 产品手册版式） | 白底细波点＋系列色块标题对＋英文斜体副标＋橙色斜切标签＋多边形照片系列色描边＋浅灰不规则色块＋圆形头像丝带＋黄色便利贴 |
+
+同一页（01 合集 · 三大系列）三套皮肤并排：
+
+![三风格同一页对比](docs/三风格_同一页对比.jpg)
+
+| 党建版 `party` | 剪贴板 `clipboard` | 手册风 `handbook` |
+|---|---|---|
+| ![党建版](docs/style-party.jpg) | ![剪贴板](docs/style-clipboard.jpg) | ![手册风](docs/style-handbook.jpg) |
+
+整篇 10 页的三风格对照（01 合集）：
+
+![三风格对比 01 上](docs/三风格对比_01_上.jpg)
+
+![三风格对比 01 下](docs/三风格对比_01_下.jpg)
+
+> **要「产品手册的样子」用 `handbook`。** 剪贴板只借了手册的系列色，版式骨架仍是原 skill 的卡片＋描边＋硬投影体系，看起来是青来学院自己的风格。手册风是逐页对照 12.15 产品手册重做的：白底细波点、系列色块标题对（实心＋描边）、竖线＋中文大字＋英文斜体副标、橙色旗形标签、药丸标签、不规则多边形照片配系列色描边、浅灰不规则色块、圆形头像配丝带、黄色便利贴、细线表格、半调网点底纹。元素对照表见 `references/版式规范.md`。
 
 ## 环境变量
 
@@ -51,28 +85,32 @@ python scripts/audit.py            # 版式校验
 
 ```
 SKILL.md                    工作流总述
-posts.json                  示例数据：8 篇 72 张
-posts.meta.json             品牌与系列名
+posts.json                  示例数据：8 篇 72 张（已按 12.15 手册更新事实并通过合规自测）
+posts.meta.json             品牌、系列名、默认风格与说明
+products.json               产品矩阵：A/B/C 系列的课程与路线单品、数量
+assets/                     本地高清照片 + 手册高清实拍 + 压暗背景
+references/
+  产品手册_2026-12-15.md     最新口径（唯一事实源）
+  产品矩阵_系列与单品.md     三大系列×课程/路线单品、命名与数量口径
+  文案与标签口径.md          标题、正文、标签白名单、价格口径
+  合规口径.md                高风险词→发布用词、自测方式
+  版式规范.md                画布、配色、党建版/剪贴板/手册风三套皮肤、12 种渲染器
+docs/                       三套皮肤对比图（README 直接引用）
+  发布与改稿.md              发布动作、话题点选、改已发布笔记
+  数据字段.md                posts.json 全部字段
 scripts/
-  render_core.py            渲染内核，12 种内页渲染器 + 全部 CSS
+  render_core.py            渲染内核（含三套 CSS 皮肤）
   export_images.py          HTML → PDF → PNG，含总览图与封面看板
   make_manifest.py          发布清单与暂存目录
-  audit.py                  版式校验
+  compliance.py             合规词表、替换、扫描
+  logic_check.py            产品逻辑自测
+  audit.py                  合规自测 + 产品逻辑 + 版式校验
   audit/audit.html          校验页
   publish/                  Windows 系统级操作脚本
-references/
-  版式规范.md               画布、配色、字号基线、封面结构、12 种渲染器
-  文案与标签口径.md         标题、正文、标签、独有事实
-  发布与改稿.md             发布动作、话题点选、改已发布笔记
-  数据字段.md               posts.json 全部字段
 ```
 
 ## 三个不可退让
 
 1. **话题必须点选，不能键入**。正文里打 `#关键词` 只会得到黑字，进不了话题页。
 2. **封面大字写事实钩子**，用「具体变化＋数字」，不写抽象问句。
-3. **正文必须落独有事实**，否则判断标准换成任何一个村都成立。
-
-## 验证记录
-
-在示例数据上跑通全链路：8 篇 72 张，尺寸 1080×1440，版式校验 0 问题，发布清单 8 条且标题、正文长度全部在限内。
+3. **正文必须落独有事实**，否则判断标准换成任何一个村都成立；对外不写组织身份与党内职务。
