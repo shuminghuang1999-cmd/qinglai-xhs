@@ -17,3 +17,6 @@ _*.jpg
 posts_backup_*.json
 *.bak
 *.bak_*
+
+# 本地工具产物
+*.miora
