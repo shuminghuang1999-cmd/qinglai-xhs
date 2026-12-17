@@ -41,6 +41,7 @@ def main():
             print("  [LOGIC]", e["path"], "|", e["rule"], "|", e["text"])
         raise SystemExit(1)
     print("产品逻辑自测通过：0 处问题")
+    print("提醒：发布前还要过零克查词 → python scripts/lingke_check.py --all（首次先 --login）")
     base = pathlib.Path(os.environ.get("XHS_STAGE", DEFAULT_STAGE))
     out = []
     for post in POSTS:

@@ -84,6 +84,19 @@ BLOCK_WORDS = [
     "党支部", "党组织", "书记", "政治", "思想", "政权", "政府机关",
 ]
 
+# 诱导互动 / 以福利换互动（小红书明确判违规：诱导点赞、收藏、关注、评论）
+# 命中即 block，不自动替换，必须人工改写为「需要的私信我」等非交换式表达。
+INDUCE_RULES: list[tuple[str, str]] = [
+    (r"三连|一键三连|互关|互粉|互赞", "诱导互动：三连 / 互关互赞"),
+    (r"(点|加|求|记得|记得先)?关注(我|账号|作者|一下|后|即可|领取|有礼)", "诱导关注"),
+    (r"关注.{0,8}(点赞|收藏|评论|领取|领|送|发你|抽奖|有礼)", "关注后给福利"),
+    (r"(点赞|收藏|转发).{0,8}(关注|评论|领取|领|送|抽奖|有礼)", "以福利换点赞 / 收藏 / 转发"),
+    (r"(评论区?|留言区?|文末).{0,8}(扣|留言|回复|打)", "评论区扣关键词诱导互动"),
+    (r"(扣|打)\s*[「“\"'【]\s*(入乡|报名|1|666|领取|领|要)", "扣关键词诱导互动"),
+    (r"0元领|白嫖|大礼包|抽奖|转发.{0,4}领|领取福利|福利领取|免费资料|免费赠", "以免费福利诱导互动"),
+    (r"私信自动|自动发你|自动回复.{0,8}(文件|资料|PDF)", "自动化营销感（建议人工回复）"),
+]
+
 # 广告法 / 平台对「绝对化」敏感，但不改事实，只给 warn
 SOFT_RULES: list[tuple[str, str]] = [
     (r"全国首个|全国最大|全国唯一|全球首个|世界首个|国内首个", "绝对化：全国/全球首个、最大（建议改「首批」「较早」「样本」或补限定语）"),
@@ -117,11 +130,17 @@ def sanitize(text: str) -> str:
 
 def scan_text(text: str) -> dict:
     blocks = [w for w in BLOCK_WORDS if w in text]
+    induce = []
+    for pattern, note in INDUCE_RULES:
+        for m in re.finditer(pattern, text):
+            hit = m.group(0).strip()
+            if hit and {"hit": hit, "note": note} not in induce:
+                induce.append({"hit": hit, "note": note})
     soft = []
     for pattern, note in SOFT_RULES:
         for m in re.finditer(pattern, text):
             soft.append({"hit": m.group(0), "note": note})
-    return {"block": blocks, "soft": soft}
+    return {"block": blocks, "induce": induce, "soft": soft}
 
 
 def _iter_strings(obj, path=""):
@@ -145,6 +164,8 @@ def check_post(post: dict) -> dict:
         r = scan_text(text)
         if r["block"]:
             errors.append({"path": path, "hit": r["block"], "text": text[:80]})
+        for it in r["induce"]:
+            errors.append({"path": path, "hit": [it["hit"]], "note": it["note"], "text": text[:80]})
         for s in r["soft"]:
             softs.append({"path": path, **s, "text": text[:80]})
     for tag in post.get("tags", []):
@@ -210,7 +231,8 @@ def _main(argv):
         result = check_posts(posts)
     print(f"合规自测：block {len(result['errors'])} 处，warn {len(result['soft'])} 处")
     for e in result["errors"][:60]:
-        print("  [BLOCK]", e["path"], e["hit"], "|", e["text"])
+        tag = "INDUCE" if e.get("note") else "BLOCK"
+        print(f"  [{tag}]", e["path"], e["hit"], e.get("note", ""), "|", e["text"])
     for s in result["soft"][:60]:
         print("  [warn] ", s["path"], s["hit"], s["note"], "|", s["text"])
     return 1 if result["errors"] else 0

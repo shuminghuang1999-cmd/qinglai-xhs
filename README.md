@@ -1,6 +1,6 @@
 # qinglai-xhs
 
-青来学院小红书图文工作流。从选题与产品资料出发，产出 1080×1440 封面＋内页套图、标题、正文、话题标签，含**发布合规自测**（规避党性/党课/党日/党员/党政/党建等限流词）与**产品逻辑自测**（三大系列 × 课程/路线两类单品；A 3 课 3 线、B 4 课 5 线、C 0 课 5 线；组合路线计入路线；C 系列全部是路线），支持**三套视觉皮肤**（党建版·原风格 / 剪贴板·手账感 / 手册风·12.15 产品手册版式），并按平台规则发布或修改已发布笔记。
+青来学院小红书图文工作流。从选题与产品资料出发，产出 1080×1440 封面＋内页套图、标题、正文、话题标签，含**发布合规自测**（规避党性/党课/党日/党员/党政/党建等限流词与诱导互动话术）、**零克查词发布前检测**与**产品逻辑自测**（三大系列 × 课程/路线两类单品；A 3 课 3 线、B 4 课 5 线、C 0 课 5 线；组合路线计入路线；C 系列全部是路线），支持**三套视觉皮肤**（党建版·原风格 / 剪贴板·手账感 / 手册风·12.15 产品手册版式），并按平台规则发布或修改已发布笔记。
 
 ## 快速开始（别人拿到就能出图）
 
@@ -60,7 +60,10 @@ python scripts/render_core.py        # posts.json → 每篇 index.html
 python scripts/export_images.py      # → 整篇 PDF + 1080×1440 PNG
 python scripts/make_manifest.py      # → 发布清单.json + 暂存目录（合规或逻辑未过会拒绝）
 python scripts/audit.py              # 合规自测 + 产品逻辑自测 + 版式校验
+python scripts/lingke_check.py --all # 零克查词复检（首次先跑 --login 登录一次）
 ```
+
+零克查词（[lingkechaci.com](https://www.lingkechaci.com/review)）检测每次发出前的标题＋正文：第一次 `python scripts/lingke_check.py --login` 在打开的浏览器里登录一次；之后 `--posts 03` / `--all` / `--file 文案.txt` / `--text "标题\n正文"` 都会用同一个 profile 自动检查，结果截图存 `reports/lingke/`。
 
 `export_images.py` 可带篇号只导出部分：`python scripts/export_images.py 01 03`。
 
@@ -128,7 +131,8 @@ scripts/
   render_core.py            渲染内核（含三套 CSS 皮肤）
   export_images.py          HTML → PDF → PNG，含总览图与封面看板
   make_manifest.py          发布清单与暂存目录
-  compliance.py             合规词表、替换、扫描
+  compliance.py             合规词表、替换、扫描（含诱导互动规则）
+  lingke_check.py           零克查词发布前检测（真实页面检测，截图留档）
   logic_check.py            产品逻辑自测
   audit.py                  合规自测 + 产品逻辑 + 版式校验
   audit/audit.html          校验页
@@ -140,3 +144,4 @@ scripts/
 1. **话题必须点选，不能键入**。正文里打 `#关键词` 只会得到黑字，进不了话题页。
 2. **封面大字要让人一眼看懂这篇给什么**，不写空泛问句。默认「具体变化＋数字」；认知铺垫类选题可以用带具体主体的问句，但 `facts` 里要留一个数字锚点。
 3. **正文必须落独有事实**，否则判断标准换成任何一个村都成立；对外不写组织身份与党内职务。
+4. **不做诱导互动、发前过零克查词**：不写关注/点赞/收藏/三连/评论扣关键词/转发领取/免费大礼包；结尾统一「需要的私信我」；每次发出前跑 `python scripts/lingke_check.py`。

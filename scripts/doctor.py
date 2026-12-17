@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -109,6 +110,13 @@ if meta_path.exists():
         s = p.get("style")
         if s and s not in ("party", "clipboard", "handbook"):
             check(f"{p.get('folder')} 的 style={s}", False, "只能是 party / clipboard / handbook")
+
+# 6 零克查词登录态（不阻塞出图）
+lk_profile = Path(os.environ.get("XHS_LINGKE_PROFILE", Path.home() / ".workbuddy" / "lingke_profile"))
+if lk_profile.exists():
+    print(OK + "零克查词登录态：已初始化（失效就重跑 python scripts/lingke_check.py --login）")
+else:
+    print("  [--] 零克查词登录态：未初始化（发布前检测前跑 python scripts/lingke_check.py --login）")
 
 print()
 if problems:

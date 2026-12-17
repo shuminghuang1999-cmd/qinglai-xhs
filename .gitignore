@@ -19,4 +19,5 @@ posts_backup_*.json
 *.bak_*
 
 # 本地工具产物
+reports/
 *.miora
